@@ -69,22 +69,36 @@ install_linux() {
         fi
     done
 
-    curl -fsSL https://tailscale.com/install.sh | sh
-
     if ! command -v fd >/dev/null 2>&1 && command -v fdfind >/dev/null 2>&1; then
         ln -s "$(command -v fdfind)" "$HOME/.local/bin/fd"
     fi
 
-    # AstroNvim needs Neovim 0.11+, which is newer than the Debian and Ubuntu packages, so use the official release build.
-    local nvim_arch nvim_dir
+    # Release downloads name the architecture differently: Neovim uses x86_64/arm64, cloudflared amd64/arm64.
+    local nvim_arch deb_arch nvim_dir
     case "$(uname -m)" in
-        x86_64) nvim_arch=x86_64 ;;
-        aarch64 | arm64) nvim_arch=arm64 ;;
+        x86_64 | amd64) nvim_arch=x86_64 deb_arch=amd64 ;;
+        aarch64 | arm64) nvim_arch=arm64 deb_arch=arm64 ;;
         *)
-            echo "No official Neovim build for $(uname -m)." >&2
+            echo "Unsupported architecture: $(uname -m) (amd64 or arm64 required)." >&2
             exit 1
             ;;
     esac
+
+    # Tailscale's script adds its apt repository, which serves the package for this architecture
+    # and sets up the tailscaled service (a bare binary would not).
+    curl -fsSL https://tailscale.com/install.sh | sh
+
+    # cloudflared: the official single binary for this architecture.
+    curl -fsSL -o "$HOME/.local/bin/cloudflared.tmp" \
+        "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-$deb_arch"
+    chmod 0755 "$HOME/.local/bin/cloudflared.tmp"
+    mv "$HOME/.local/bin/cloudflared.tmp" "$HOME/.local/bin/cloudflared"
+
+    # uv: the official installer picks the build for this architecture and installs uv and uvx in ~/.local/bin,
+    # which the Fish configuration already adds to PATH.
+    curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
+
+    # AstroNvim needs Neovim 0.11+, which is newer than the Debian and Ubuntu packages, so use the official release build.
     nvim_dir="$HOME/.local/opt/nvim"
     rm -rf "$nvim_dir"
     mkdir -p "$nvim_dir"

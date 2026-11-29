@@ -11,6 +11,7 @@ brew "fish"
 brew "nano"
 brew "curl"
 brew "python"
+brew "uv"                   # Python package and project manager - Rust
 
 # CLI Essentials
 brew "git"                  # Version control
@@ -117,6 +118,7 @@ brew "tectonic"
 
 # Development Utils
 brew "gh"                   # Interact with GitHub PRs, issues, repos
+cask "codex"                # OpenAI Codex CLI
 cask "gitbutler"            # Git client with stacked branches (but CLI)
 brew "git-delta"            # Git diff viewer - Rust
 brew "tuicr"                # Git code reviewer - Rust
@@ -150,6 +152,7 @@ brew "sshs"                 # Terminal user interface for SSH - Rust
 brew "mosh"                 # Mobile shell - roaming remote terminal over UDP
 brew "rjyo/moshi/moshi-hook", restart_service: true # Moshi app agent hooks
 brew "tailscale"            # Tailscale CLI and daemon
+brew "cloudflared"          # Cloudflare Tunnel client
 cask "gpg-suite"            # GPG encryption for files
 brew "age"                  # Simple, modern and secure encryption tool - Go
 

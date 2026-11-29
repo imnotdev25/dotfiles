@@ -9,9 +9,26 @@ with AstroNvim, and Nano syntax highlighting and settings.
 Run the script as your normal user (not with `sudo`). It uses `sudo` for system
 packages and login-shell changes:
 
+Without cloning, run it straight from GitHub (it downloads the repo to
+`~/.local/share/dotfiles` and runs from there):
+
 ```bash
-./setup.sh
+curl -fsSL https://raw.githubusercontent.com/imnotdev25/dotfiles/master/setup.sh | bash
+# every step with default answers, no menu:
+curl -fsSL https://raw.githubusercontent.com/imnotdev25/dotfiles/master/setup.sh | bash -s -- --yes
 ```
+
+From a clone, run `./setup.sh`. The installer shows a colored menu of steps
+(all selected by default); toggle steps by number and press Enter to start.
+Each step runs on its own, so one failure doesn't stop the rest, and a summary
+lists what passed and failed.
+
+The Claude Code step asks for your gateway URL, token, and the Haiku, Sonnet,
+and Opus model names (Enter keeps `claude-haiku-5.5`, `claude-sonnet-5.5`,
+`claude-opus-5.5`), and saves them as Fish universal variables with `set -Ux`.
+The Codex step asks for the LiteLLM URL, token, and models, and merges the
+`litellm` provider and the `terra`, `luna`, `sol`, and `astra` profiles into
+`~/.codex/config.toml`, keeping everything else and backing up the old file.
 
 The installer prompts for `sudo` access and changes your login shell to Fish.
 Log out and back in for the new login shell to take effect.
@@ -37,7 +54,12 @@ Add macOS packages by editing `packages/Brewfile`.
 - Fish, set as the default login shell
 - `fd`, `bat`, `hexyl`, The Silver Searcher (`ag`), `exa` (`eza` on macOS),
   FZF, ripgrep, Nano, curl, git, and Python 3
-- Podman and Tailscale
+- [uv](https://docs.astral.sh/uv/) for Python packages, with Fish completions
+- Podman, Tailscale, and cloudflared (the amd64 or arm64 build on Linux)
+- Claude Code, Codex, Pi (`@earendil-works/pi-coding-agent`), and the Kernel
+  CLI (`@onkernel/cli`)
+- Context7 and Kernel MCP servers for Claude Code and Codex, and the Firecrawl
+  CLI with its skills
 - Neovim (0.11+) with the [AstroNvim](https://astronvim.com) starter template
   in `~/.config/nvim`, plus its helpers: lazygit, gdu, bottom, and a C compiler.
   On Debian and Ubuntu, Neovim comes from the official release build in
