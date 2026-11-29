@@ -38,10 +38,37 @@ install_macos() {
     fi
 }
 
+# Debian moves end-of-life releases to archive.debian.org, and their packages then return 404 on the normal
+# mirrors. SBC images (Armbian and others) often still ship such a release, so point apt at the archive.
+use_debian_archive() {
+    local f backup_dir debian_hosts='(deb|security|httpredir|ftp(\.[a-z]+)?)\.debian\.org'
+    backup_dir="/etc/apt/dotfiles-backup.$(date +%Y%m%d%H%M%S)"
+    for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+        [[ -f "$f" ]] || continue
+        grep -Eq "$debian_hosts" "$f" || continue
+        # Back up outside sources.list.d, where apt would warn about the extra files.
+        sudo mkdir -p "$backup_dir"
+        sudo cp -a "$f" "$backup_dir/"
+        sudo sed -i -E "s#$debian_hosts#archive.debian.org#g" "$f"
+        echo "Pointed $f at archive.debian.org (backup in $backup_dir)." >&2
+    done
+    echo "Debian $VERSION_CODENAME has reached end of life and gets no security updates; upgrade when you can." >&2
+}
+
 install_linux() {
     local apt=(sudo apt-get)
 
-    "${apt[@]}" update
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    case "${VERSION_CODENAME:-}" in
+        buster | bullseye)
+            use_debian_archive
+            "${apt[@]}" -o Acquire::Check-Valid-Until=false update
+            ;;
+        *)
+            "${apt[@]}" update
+            ;;
+    esac
     "${apt[@]}" install -y \
         fish \
         fd-find \
